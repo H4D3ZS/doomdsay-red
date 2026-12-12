@@ -1,0 +1,23 @@
+[Unit]
+Description=Aegis offensive VR console (multi-tenant API over the verified-finding engine)
+After=network-online.target mythologia.service
+Wants=mythologia.service
+
+[Service]
+Type=simple
+User=aegis
+Group=aegis
+EnvironmentFile=/etc/aegis/aegis.env
+ExecStart=/opt/aegis/bin/console
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+# hardening (read-only except its own state)
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/aegis/state
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

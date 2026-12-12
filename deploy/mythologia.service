@@ -1,0 +1,21 @@
+[Unit]
+Description=Mythologia model server (llama.cpp Vulkan, OpenAI /v1)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aegis
+Group=aegis
+EnvironmentFile=/etc/aegis/aegis.env
+ExecStart=/opt/aegis/deploy/serve-mythologia.sh
+Restart=on-failure
+RestartSec=5
+# GPU + model load headroom
+LimitNOFILE=65536
+TimeoutStartSec=300
+# llama.cpp needs the render node for Vulkan
+SupplementaryGroups=render video
+
+[Install]
+WantedBy=multi-user.target

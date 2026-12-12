@@ -1,0 +1,6 @@
+.PHONY: build test vet console intel-demo
+build: ; go build -ldflags="-s -w" -o bin/console ./cmd/console
+console: build ; ./bin/console
+intel-demo: ; go run ./cmd/intel-demo $(CLASS)
+test: ; go test ./...
+vet: ; go vet ./...
