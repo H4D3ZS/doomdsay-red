@@ -49,6 +49,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("/v1/ownership/verify", s.auth(s.verifyOwn))
 	mux.HandleFunc("/v1/ownership/assets", s.auth(s.listAssets))
 	mux.HandleFunc("/v1/intel/hunt", s.auth(s.intelHunt))      // read-only research
+	mux.HandleFunc("/v1/chat", s.auth(s.chat))                 // talk to the analyst (Mythologia)
 	mux.HandleFunc("/v1/findings", s.auth(s.listFindings))
 	return logging(mux)
 }
@@ -169,6 +170,46 @@ func (s *Server) intelHunt(w http.ResponseWriter, r *http.Request, t *tenant.Ten
 		return
 	}
 	writeJSON(w, 200, map[string]any{"pattern": pats[0].Name, "leads": leads, "note": "leads are UNPROVEN; verify against an owned, in-scope target to produce findings"})
+}
+
+// chat relays a message to the Mythologia brain (the analyst). Target type adds
+// domain context (web / mobile / iot / hardware) so advice is grounded.
+func (s *Server) chat(w http.ResponseWriter, r *http.Request, t *tenant.Tenant) {
+	var body struct {
+		Message    string `json:"message"`
+		TargetType string `json:"target_type"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&body)
+	if strings.TrimSpace(body.Message) == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "empty message"})
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
+	defer cancel()
+	sys := brain.OperatorSystem
+	if dt := domainContext(body.TargetType); dt != "" {
+		sys += "\n\nCurrent target domain: " + dt
+	}
+	reply, err := s.Brain.Ask(ctx, sys, body.Message)
+	if err != nil {
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "analyst offline: " + err.Error()})
+		return
+	}
+	writeJSON(w, 200, map[string]string{"reply": reply})
+}
+
+func domainContext(t string) string {
+	switch t {
+	case "mobile":
+		return "mobile apps (Android APK / iOS IPA) — decompilation, hardcoded secrets, insecure IPC, API logic, cert pinning."
+	case "iot":
+		return "IoT / firmware — unpacked images, exposed services, default creds, memory-safety bugs, update integrity."
+	case "hardware":
+		return "hardware — exposed debug interfaces (UART/JTAG/SWD), firmware extraction, bus sniffing, secure-boot gaps."
+	case "web":
+		return "web apps & APIs — authz, injection, SSRF, deserialization, path traversal."
+	}
+	return ""
 }
 
 func (s *Server) listFindings(w http.ResponseWriter, r *http.Request, t *tenant.Tenant) {

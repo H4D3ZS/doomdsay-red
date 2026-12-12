@@ -111,6 +111,17 @@ select{font-family:var(--sans);font-size:13px;background:var(--glass);border:1px
 .flow .s{background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:6px 11px;color:var(--ink);font-weight:600}
 .flow .s b{color:var(--teal)} .flow .ar{color:var(--teal)}
 footer{margin-top:30px;color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+.typebar{display:flex;align-items:center;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.typebar .tl{color:var(--muted);font-size:13px;margin-right:4px}
+.tp{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:13px}
+.tp.on{background:linear-gradient(120deg,var(--warm),var(--orange));color:#2a1402;border-color:transparent}
+.chatcard{display:flex;flex-direction:column;gap:12px}
+.chatlog{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.msg{padding:10px 14px;border-radius:14px;max-width:82%;font-size:13.5px;white-space:pre-wrap}
+.msg.a{background:var(--glass2);border:1px solid var(--line);align-self:flex-start}
+.msg.u{background:linear-gradient(120deg,var(--teal),var(--cyan));color:#042029;align-self:flex-end}
+.msg.err{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.3);color:var(--rose);align-self:flex-start}
+.msg b{display:block;font-size:11px;opacity:.7;margin-bottom:2px}
 .hide{display:none}
 @media(max-width:1050px){.grid{grid-template-columns:1fr}.hero{grid-column:auto}.tiles{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -132,6 +143,14 @@ footer{margin-top:30px;color:var(--muted);font-size:12px;display:flex;gap:16px;f
       <input id="key" size="16" type="password" placeholder="your access key"/>
       <button class="btn" onclick="connect()">Connect</button>
     </div>
+  </div>
+
+  <div class="typebar">
+    <span class="tl">What are you testing?</span>
+    <button class="tp on" data-t="web" onclick="setType(this)">🌐 Website / API</button>
+    <button class="tp" data-t="mobile" onclick="setType(this)">📱 Mobile app</button>
+    <button class="tp" data-t="iot" onclick="setType(this)">📡 IoT / firmware</button>
+    <button class="tp" data-t="hardware" onclick="setType(this)">🔌 Hardware</button>
   </div>
 
   <div class="grid">
@@ -194,6 +213,16 @@ footer{margin-top:30px;color:var(--muted);font-size:12px;display:flex;gap:16px;f
         <div class="step"><div class="num">✓</div><div><div class="t">Only your targets</div><div class="d">Scans run only on assets you've verified.</div></div></div>
         <div class="step"><div class="num">✓</div><div><div class="t">No false alarms</div><div class="d">Every finding is proven with real evidence.</div></div></div>
       </div>
+    </div>
+  </div>
+
+  <!-- ANALYST CHAT -->
+  <div class="sectionhead"><h2>Ask the analyst</h2><span class="hint">Talk to Mythologia — it knows your current target type and the engine.</span></div>
+  <div class="card chatcard">
+    <div id="chatlog" class="chatlog"><div class="msg a"><b>Analyst</b> Hi — tell me about your target (web, mobile, IoT, or hardware) and I’ll suggest where to look. I only help with things you’re authorized to test.</div></div>
+    <div class="input-row" style="margin-bottom:0">
+      <input id="chatin" placeholder="e.g. how do I find secrets in my Android app?" onkeydown="if(event.key==='Enter')ask()"/>
+      <button class="btn" onclick="ask()">Send</button>
     </div>
   </div>
 
@@ -287,6 +316,14 @@ async function verifyOwn(){const a=$('#asset').value.trim();if(!a)return;
  (function draw(){x.clearRect(0,0,W,Hh);for(const s of st){s.a+=s.s;const o=.3+Math.abs(Math.sin(s.a))*.6;
    x.fillStyle='rgba(180,210,255,'+o+')';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}requestAnimationFrame(draw)})()})();
 
+let targetType='web';
+function setType(el){targetType=el.dataset.t;document.querySelectorAll('.tp').forEach(b=>b.classList.toggle('on',b===el))}
+function addMsg(who,text,cls){const l=$('#chatlog');const d=document.createElement('div');d.className='msg '+(cls||(who==='You'?'u':'a'));d.innerHTML='<b>'+who+'</b>'+esc(text);l.appendChild(d);l.scrollTop=l.scrollHeight}
+async function ask(){const i=$('#chatin'),m=i.value.trim();if(!m)return;i.value='';addMsg('You',m,'u');
+  const th=document.createElement('div');th.className='msg a';th.innerHTML='<b>Analyst</b>…';$('#chatlog').appendChild(th);$('#chatlog').scrollTop=9e9;
+  const {ok,j,status}=await jpost('/v1/chat',{message:m,target_type:targetType});th.remove();
+  if(!ok){addMsg('Analyst',(j.error||('error '+status)),'err');return}
+  addMsg('Analyst',j.reply||'(no reply)')}
 $('#api').value=location.origin.includes('file')?'http://127.0.0.1:8088':location.origin;
 </script>
 </body>
