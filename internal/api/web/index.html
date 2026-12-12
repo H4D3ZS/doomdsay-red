@@ -3,260 +3,268 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>DOOMDSAY-RED // VR CONSOLE</title>
+<title>DOOMDSAY-RED // MAGI</title>
 <style>
 :root{
-  --bg:#05070a; --panel:#0a0f14; --edge:#16304a;
-  --grn:#39ff14; --grn-dim:#1f8b3b; --amb:#ffb000; --red:#ff3131; --cyn:#28e0ff;
-  --ink:#bfe9c6; --muted:#5a7a68; --mono:ui-monospace,"JetBrains Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  --bg:#07040a; --panel:#0d0608e0; --nerv:#ff6a00; --nerv2:#ffae00; --alarm:#ff1e1e;
+  --cyn:#19f0ff; --mag:#ff2bd6; --ink:#ffd9a8; --dim:#8a5a3a; --grn:#7dff6a; --line:#5a2a00;
+  --mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  --disp:"Impact","Arial Narrow Bold",var(--mono);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{
-  background:
-    radial-gradient(1200px 600px at 50% -10%,#07140d 0%,var(--bg) 60%),
-    var(--bg);
-  color:var(--ink); font-family:var(--mono); font-size:13px; line-height:1.5;
-  letter-spacing:.3px; overflow-x:hidden;
-}
-/* CRT scanlines + flicker */
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.18) 3px);
-  mix-blend-mode:multiply;}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:51;
-  background:radial-gradient(120% 120% at 50% 50%,transparent 60%,rgba(0,0,0,.55) 100%);}
-a{color:var(--cyn);text-decoration:none}
-.glow{text-shadow:0 0 6px currentColor}
-/* classification banner */
-.classif{position:sticky;top:0;z-index:40;background:var(--grn-dim);color:#021006;
-  text-align:center;font-weight:700;letter-spacing:3px;padding:3px;font-size:11px;
-  border-bottom:1px solid #000;text-transform:uppercase}
-.classif.auth{background:#0b3d1c;color:var(--grn)}
-header{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--edge)}
-.brand{font-size:22px;font-weight:800;color:var(--grn);letter-spacing:2px}
-.brand .r{color:var(--red)}
-.tag{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:2px}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:12.5px}
+#rain{position:fixed;inset:0;z-index:0;opacity:.14}
+.wrap{position:relative;z-index:2}
+/* CRT */
+body::before{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.22) 3px);mix-blend-mode:multiply;animation:roll 8s linear infinite}
+body::after{content:"";position:fixed;inset:0;z-index:41;pointer-events:none;
+  background:radial-gradient(130% 120% at 50% 45%,transparent 55%,rgba(0,0,0,.72));}
+@keyframes roll{to{background-position:0 100px}}
+.hazard{height:16px;background:repeating-linear-gradient(135deg,var(--nerv) 0 18px,#000 18px 36px);
+  background-size:51px 51px;animation:haz 1.2s linear infinite;border-top:1px solid #000;border-bottom:1px solid #000}
+@keyframes haz{to{background-position:51px 0}}
+.classif{display:flex;justify-content:center;gap:28px;align-items:center;background:#1a0a00;color:var(--nerv);
+  font-weight:800;letter-spacing:5px;padding:4px;font-size:11px;border-bottom:1px solid var(--line);text-transform:uppercase}
+.classif .jp{color:var(--alarm);letter-spacing:2px}
+header{display:flex;align-items:center;gap:16px;padding:14px 20px 10px}
+.logo{font-family:var(--disp);font-size:40px;font-weight:900;letter-spacing:4px;color:var(--nerv);line-height:.9;
+  text-transform:uppercase;position:relative}
+.logo .r{color:var(--alarm)}
+.logo::after{content:"NERV // MAGI SYSTEM";position:absolute;left:3px;top:3px;color:var(--cyn);opacity:.5;
+  animation:glitch 2.6s infinite steps(2);display:none}
+.glitch{animation:glitch 3s infinite}
+@keyframes glitch{0%,92%,100%{text-shadow:none;transform:none}93%{text-shadow:-2px 0 var(--alarm),2px 0 var(--cyn);transform:translate(1px,-1px)}96%{text-shadow:2px 0 var(--mag),-2px 0 var(--cyn);transform:translate(-1px,1px)}}
+.subt{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:3px;border-left:2px solid var(--nerv);padding-left:10px}
+.subt b{color:var(--nerv2)}
 .sp{flex:1}
-.conn{display:flex;gap:8px;align-items:center}
+.conn{display:flex;gap:7px;align-items:center}
 input,select,button{font-family:var(--mono);font-size:12px}
-input,select{background:#02130a;border:1px solid var(--edge);color:var(--ink);padding:6px 9px;outline:none}
-input:focus,select:focus{border-color:var(--grn);box-shadow:0 0 0 1px var(--grn-dim)}
-button{background:#04240f;border:1px solid var(--grn-dim);color:var(--grn);padding:6px 12px;cursor:pointer;
-  text-transform:uppercase;letter-spacing:1px}
-button:hover{background:#06371a;box-shadow:0 0 8px #0a4]}
-button:hover{background:#06371a}
-button.amb{border-color:#7a5200;color:var(--amb);background:#1a1200}
-button.amb:hover{background:#271b00}
-.led{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 6px currentColor;background:currentColor}
-.led.g{color:var(--grn)} .led.r{color:var(--red)} .led.a{color:var(--amb)} .led.off{color:#223}
-main{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;padding:16px 18px}
-.card{grid-column:span 4;background:linear-gradient(180deg,#0a0f14,#070b0f);border:1px solid var(--edge);
-  position:relative;padding:12px 14px;min-height:120px}
-.card.wide{grid-column:span 6}.card.full{grid-column:span 12}
-.card h2{margin:0 0 10px;font-size:12px;color:var(--amb);text-transform:uppercase;letter-spacing:2px;
-  display:flex;align-items:center;gap:8px}
-.card h2 .dash{flex:1;height:1px;background:linear-gradient(90deg,var(--edge),transparent)}
-/* corner ticks */
-.card::before,.card::after{content:"";position:absolute;width:8px;height:8px;border:1px solid var(--grn-dim)}
-.card::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
-.card::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
-.kv{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #12251a}
-.kv .k{color:var(--muted)} .kv .v{color:var(--ink)}
-.big{font-size:28px;color:var(--grn);font-weight:800}
+input,select{background:#120803;border:1px solid var(--line);color:var(--ink);padding:6px 9px;outline:none}
+input:focus,select:focus{border-color:var(--nerv);box-shadow:0 0 0 1px var(--nerv)}
+button{background:#1a0a00;border:1px solid var(--nerv);color:var(--nerv);padding:6px 13px;cursor:pointer;
+  text-transform:uppercase;letter-spacing:2px;font-weight:700;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+button:hover{background:var(--nerv);color:#000;box-shadow:0 0 14px var(--nerv)}
+button.red{border-color:var(--alarm);color:var(--alarm)} button.red:hover{background:var(--alarm);color:#000;box-shadow:0 0 14px var(--alarm)}
+.hint{color:var(--dim);font-size:11px}
+.led{width:10px;height:10px;display:inline-block;background:currentColor;box-shadow:0 0 8px currentColor;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.g{color:var(--grn)}.r{color:var(--alarm)}.a{color:var(--nerv2)}.off{color:#3a2416}
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:13px;padding:14px 20px}
+.card{grid-column:span 4;background:var(--panel);border:1px solid var(--line);position:relative;padding:11px 14px 13px;
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.card.wide{grid-column:span 6}.card.full{grid-column:span 12}.card.mid{grid-column:span 8}
+.card h2{margin:0 0 9px;font-size:12px;color:var(--nerv);text-transform:uppercase;letter-spacing:3px;
+  display:flex;align-items:center;gap:9px;font-weight:800}
+.card h2 .jp{color:var(--dim);font-weight:400;letter-spacing:1px}
+.card h2 .dash{flex:1;height:2px;background:linear-gradient(90deg,var(--nerv),transparent)}
+.kv{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #2a1405}
+.kv .k{color:var(--dim)} .kv .v{color:var(--ink)}
+.mono-a{color:var(--nerv2)} .mono-c{color:var(--cyn)}
+/* MAGI triad */
+.magi{display:flex;gap:8px}
+.unit{flex:1;border:1px solid var(--line);padding:8px;text-align:center;position:relative;background:#120600;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.unit .n{font-family:var(--disp);font-size:15px;color:var(--nerv);letter-spacing:1px}
+.unit .role{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+.unit .st{margin-top:5px;font-size:10px;font-weight:700}
+.unit.ok{border-color:var(--grn)} .unit.ok .st{color:var(--grn)}
+.unit.no .st{color:var(--alarm)}
+.pipe{display:flex;align-items:stretch;gap:5px;flex-wrap:wrap}
+.stage{border:1px solid var(--line);padding:7px 11px;background:#120600;font-size:11px;position:relative;
+  clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}
+.stage b{color:var(--cyn)} .stage.gate b{color:var(--nerv2)} .stage.rep b{color:var(--grn)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{color:var(--muted);text-align:left;font-weight:600;border-bottom:1px solid var(--edge);padding:5px 6px;text-transform:uppercase;font-size:10px;letter-spacing:1px}
-td{padding:5px 6px;border-bottom:1px solid #0e1b13;vertical-align:top}
-tr:hover td{background:#08130c}
-.badge{font-size:10px;padding:1px 6px;border:1px solid;text-transform:uppercase;letter-spacing:1px}
-.b-unproven{color:var(--muted);border-color:#2a3a30}
-.b-candidate{color:var(--amb);border-color:#6a4a00}
-.b-verified{color:var(--grn);border-color:var(--grn-dim);background:#04240f}
-.b-refuted{color:var(--red);border-color:#5a1414}
-/* pipeline */
-.pipe{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
-.stage{border:1px solid var(--edge);padding:6px 10px;color:var(--ink);font-size:11px;background:#06100a}
-.stage b{color:var(--cyn)}
-.arrow{color:var(--grn);font-weight:800}
-.gate{color:var(--amb);border-color:#6a4a00}
-#log{height:180px;overflow:auto;background:#02080400;font-size:11px}
-#log .ln{white-space:pre-wrap;border-bottom:1px solid #0a160e;padding:2px 0}
-#log .t{color:var(--muted)} .ok{color:var(--grn)} .warn{color:var(--amb)} .err{color:var(--red)} .dim{color:var(--muted)}
-.cursor{display:inline-block;width:8px;height:14px;background:var(--grn);animation:blink 1s steps(1) infinite;vertical-align:-2px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{color:var(--dim);text-align:left;border-bottom:1px solid var(--nerv);padding:5px 6px;text-transform:uppercase;font-size:9px;letter-spacing:1px}
+td{padding:5px 6px;border-bottom:1px solid #180c04;vertical-align:top}
+tr:hover td{background:#17090233}
+.badge{font-size:9px;padding:1px 6px;border:1px solid;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.b-unproven{color:var(--dim);border-color:#3a2416}
+.b-candidate{color:var(--nerv2);border-color:#6a4a00;background:#1a1200}
+.b-verified{color:var(--grn);border-color:var(--grn);background:#06240c;box-shadow:0 0 8px #0a4}
+.b-refuted{color:var(--alarm);border-color:#5a1414}
+#log{height:168px;overflow:auto;font-size:11px;padding-right:4px}
+#log .ln{white-space:pre-wrap;border-bottom:1px solid #140a04;padding:2px 0}
+#log .t{color:var(--dim)} .ok{color:var(--grn)}.warn{color:var(--nerv2)}.err{color:var(--alarm)}.dm{color:var(--dim)}.cy{color:var(--cyn)}
+.cursor{display:inline-block;width:9px;height:13px;background:var(--nerv);animation:blink 1s steps(1) infinite;vertical-align:-2px}
 @keyframes blink{50%{opacity:0}}
-.hint{color:var(--muted);font-size:11px}
-footer{padding:10px 18px;border-top:1px solid var(--edge);color:var(--muted);font-size:11px;display:flex;gap:16px}
-.mono-amb{color:var(--amb)}
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#153; }::-webkit-scrollbar-track{background:#030}
+.big{font-family:var(--disp);font-size:30px;color:var(--nerv);letter-spacing:2px}
+.alarmbar{display:none;background:var(--alarm);color:#000;font-weight:800;text-align:center;letter-spacing:4px;padding:3px;animation:flash .7s steps(1) infinite}
+@keyframes flash{50%{background:#5a0000;color:var(--alarm)}}
+footer{padding:9px 20px;color:var(--dim);font-size:10.5px;display:flex;gap:16px;border-top:1px solid var(--line)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line)}::-webkit-scrollbar-track{background:#0a0400}
 </style>
 </head>
 <body>
-<div class="classif auth" id="classif">// AUTHORIZED &nbsp;•&nbsp; SCOPE-GATED &nbsp;•&nbsp; VERIFIED-ONLY //</div>
+<canvas id="rain"></canvas>
+<div class="wrap">
+<div class="hazard"></div>
+<div class="classif"><span class="jp">極秘</span><span>DOOMDSAY-RED</span><span>// AUTHORIZED • SCOPE-GATED • VERIFIED-ONLY //</span><span class="jp">警告</span></div>
+<div class="alarmbar" id="alarm">⚠ UNVERIFIED LEADS PRESENT — PROOF REQUIRED BEFORE FINDING ⚠</div>
 
 <header>
-  <div class="brand glow">DOOMDSAY<span class="r">-RED</span></div>
-  <div class="tag">vulnerability-research console · mythologia brain</div>
+  <div class="logo glitch">DOOMDSAY<span class="r">-RED</span></div>
+  <div class="subt">MAGI VULN-RESEARCH SYSTEM<br><b>ブレイン:</b> MYTHOLOGIA · 検証専用</div>
   <div class="sp"></div>
   <div class="conn">
-    <span class="hint">API</span>
-    <input id="api" size="22" value="" placeholder="http://127.0.0.1:8088"/>
-    <span class="hint">KEY</span>
-    <input id="key" size="20" type="password" placeholder="aegis_…"/>
-    <button onclick="connect()">Connect</button>
+    <span class="hint">API</span><input id="api" size="20" placeholder="http://127.0.0.1:8088"/>
+    <span class="hint">鍵</span><input id="key" size="18" type="password" placeholder="aegis_…"/>
+    <button onclick="connect()">同期 Connect</button>
   </div>
 </header>
 
 <main>
   <!-- OPS -->
   <section class="card">
-    <h2>▌OPS <span class="dash"></span><span id="ops-led" class="led off"></span></h2>
-    <div class="kv"><span class="k">brain.endpoint</span><span class="v" id="o-ep">—</span></div>
-    <div class="kv"><span class="k">brain.model</span><span class="v mono-amb" id="o-model">—</span></div>
-    <div class="kv"><span class="k">brain.up</span><span class="v" id="o-brain">—</span></div>
+    <h2>▞ OPS <span class="jp">司令</span><span class="dash"></span><span id="ops-led" class="led off"></span></h2>
+    <div class="kv"><span class="k">brain.endpoint</span><span class="v mono-c" id="o-ep">—</span></div>
+    <div class="kv"><span class="k">brain.model</span><span class="v mono-a" id="o-model">—</span></div>
+    <div class="kv"><span class="k">brain.status</span><span class="v" id="o-brain">—</span></div>
     <div class="kv"><span class="k">intel.github</span><span class="v" id="o-gh">—</span></div>
-    <div class="kv"><span class="k">catalog.patterns</span><span class="v" id="o-cat">—</span></div>
+    <div class="kv"><span class="k">catalog.patterns</span><span class="v mono-a" id="o-cat">—</span></div>
     <div class="kv"><span class="k">uptime</span><span class="v" id="o-up">—</span></div>
   </section>
 
-  <!-- PIPELINE -->
+  <!-- MAGI triad -->
   <section class="card wide">
-    <h2>▌KILL-CHAIN <span class="dash"></span></h2>
-    <div class="pipe">
-      <div class="stage"><b>INTEL</b><br>GitHub+OSV</div><span class="arrow">▶</span>
-      <div class="stage"><b>AUDIT</b><br>Mythologia</div><span class="arrow">▶</span>
-      <div class="stage gate"><b>VERIFY</b><br>prove / PoC</div><span class="arrow">▶</span>
-      <div class="stage"><b>REPORT</b><br>evidence</div>
+    <h2>▞ MAGI · AUTHORIZATION TRIAD <span class="jp">三賢者</span><span class="dash"></span></h2>
+    <div class="magi">
+      <div class="unit" id="m-mel"><div class="n">MELCHIOR·1</div><div class="role">SCOPE</div><div class="st">STANDBY</div></div>
+      <div class="unit" id="m-bal"><div class="n">BALTHASAR·2</div><div class="role">OWNERSHIP</div><div class="st">STANDBY</div></div>
+      <div class="unit" id="m-cas"><div class="n">CASPER·3</div><div class="role">VERIFY</div><div class="st">STANDBY</div></div>
     </div>
-    <div class="hint" style="margin-top:8px">LEAD → CANDIDATE → <span class="ok">VERIFIED</span>. The brain proposes; it never certifies. Nothing is a finding until a PoC fires the expected signal against an owned, in-scope target. <b class="mono-amb">No proof → no finding.</b></div>
+    <div class="hint" style="margin-top:8px">All three must <b class="mono-a">CONCUR</b> before an active proof fires. The brain proposes; MAGI disposes. <b class="r">No proof → no finding.</b></div>
   </section>
 
-  <!-- OWNERSHIP -->
+  <!-- AUTHORIZATION -->
   <section class="card">
-    <h2>▌AUTHORIZATION <span class="dash"></span></h2>
+    <h2>▞ 承認 TARGET AUTH <span class="dash"></span></h2>
     <div class="hint">Active testing requires proven asset ownership.</div>
-    <div class="row">
-      <input id="asset" size="18" placeholder="target.com"/>
-      <button onclick="challenge()">Issue</button>
-      <button class="amb" onclick="verifyOwn()">Verify</button>
-    </div>
+    <div class="row"><input id="asset" size="16" placeholder="target.com"/>
+      <button onclick="challenge()">Issue</button><button class="red" onclick="verifyOwn()">Verify</button></div>
     <div id="own-out" class="hint">—</div>
   </section>
 
-  <!-- INTEL -->
+  <!-- PIPELINE -->
   <section class="card full">
-    <h2>▌INTEL · LEAD DISCOVERY <span class="dash"></span></h2>
-    <div class="row">
-      <span class="hint">class</span>
-      <select id="class">
-        <option value="reflective-rce">reflective-rce</option>
-        <option value="deserialization">deserialization</option>
-        <option value="ssrf">ssrf</option>
-        <option value="path-traversal">path-traversal</option>
-        <option value="command-injection">command-injection</option>
-        <option value="code-injection">code-injection</option>
-        <option value="broken-authz">broken-authz</option>
-        <option value="prompt-injection">prompt-injection</option>
-      </select>
-      <button onclick="hunt()">Run Hunt</button>
-      <span class="hint" id="hunt-meta"></span>
+    <h2>▞ KILL-CHAIN · 同期シーケンス <span class="dash"></span></h2>
+    <div class="pipe">
+      <div class="stage"><b>INTEL</b> 偵察<br><span class="hint">GitHub+OSV</span></div>
+      <div class="stage"><b>AUDIT</b> 解析<br><span class="hint">Mythologia</span></div>
+      <div class="stage gate"><b>VERIFY</b> 検証<br><span class="hint">prove / PoC</span></div>
+      <div class="stage rep"><b>REPORT</b> 報告<br><span class="hint">evidence</span></div>
+      <div class="stage" style="border-color:var(--line)"><span class="hint">LEAD → CANDIDATE → </span><b class="ok">VERIFIED</b></div>
     </div>
-    <table>
-      <thead><tr><th>conf</th><th>class</th><th>location</th><th>proof obligation</th></tr></thead>
-      <tbody id="leads"><tr><td colspan="4" class="dim">— run a hunt to surface leads —</td></tr></tbody>
-    </table>
+  </section>
+
+  <!-- INTEL -->
+  <section class="card mid">
+    <h2>▞ INTEL · LEAD DISCOVERY <span class="jp">偵察</span><span class="dash"></span></h2>
+    <div class="row"><span class="hint">class</span>
+      <select id="class">
+        <option value="reflective-rce">reflective-rce</option><option value="deserialization">deserialization</option>
+        <option value="ssrf">ssrf</option><option value="path-traversal">path-traversal</option>
+        <option value="command-injection">command-injection</option><option value="code-injection">code-injection</option>
+        <option value="broken-authz">broken-authz</option><option value="prompt-injection">prompt-injection</option>
+      </select>
+      <button onclick="hunt()">侵入 Run Hunt</button><span class="hint" id="hunt-meta"></span></div>
+    <table><thead><tr><th>conf</th><th>class</th><th>location 標的</th><th>proof obligation</th></tr></thead>
+      <tbody id="leads"><tr><td colspan="4" class="dm">— awaiting recon —</td></tr></tbody></table>
   </section>
 
   <!-- FINDINGS -->
-  <section class="card wide">
-    <h2>▌VERIFIED FINDINGS <span class="dash"></span></h2>
-    <table>
-      <thead><tr><th>sev</th><th>class</th><th>target</th><th>signal</th></tr></thead>
-      <tbody id="finds"><tr><td colspan="4" class="dim">— none verified —</td></tr></tbody>
-    </table>
+  <section class="card">
+    <h2>▞ CONFIRMED <span class="jp">確定</span><span class="dash"></span></h2>
+    <div class="big" id="find-count">0</div><div class="hint">verified findings</div>
+    <table style="margin-top:6px"><thead><tr><th>sev</th><th>class</th><th>target</th></tr></thead>
+      <tbody id="finds"><tr><td colspan="3" class="dm">— none verified —</td></tr></tbody></table>
   </section>
 
   <!-- LOG -->
-  <section class="card wide">
-    <h2>▌EVENT LOG <span class="dash"></span></h2>
+  <section class="card full">
+    <h2>▞ EVENT LOG <span class="jp">記録</span><span class="dash"></span></h2>
     <div id="log"></div>
-    <div><span class="dim">root@doomdsay</span>:<span class="ok">~</span># <span class="cursor"></span></div>
+    <div><span class="dm">root@magi</span>:<span class="ok">~</span># <span class="cursor"></span></div>
   </section>
 </main>
 
-<footer>
-  <span>DOOMDSAY-RED</span><span class="dim">verified-finding VR engine</span>
-  <span class="sp" style="flex:1"></span>
-  <span class="dim">authorized use only · scope-gated · coordinated disclosure</span>
-</footer>
+<footer><span class="mono-a">DOOMDSAY-RED</span><span>verified-finding VR engine</span>
+  <span class="sp" style="flex:1"></span><span>present day // present time</span>
+  <span>authorized use only · coordinated disclosure</span></footer>
+</div>
 
 <script>
 const $=s=>document.querySelector(s);
 const api=()=>$('#api').value.replace(/\/$/,'')||location.origin;
 const key=()=>$('#key').value.trim();
 const H=()=>key()?{'Authorization':'Bearer '+key()}:{};
-function log(msg,cls){const d=$('#log');const t=new Date().toISOString().slice(11,19);
-  const e=document.createElement('div');e.className='ln';e.innerHTML=`<span class="t">[${t}]</span> <span class="${cls||''}">${msg}</span>`;
-  d.appendChild(e);d.scrollTop=d.scrollHeight;}
-async function jget(p){const r=await fetch(api()+p,{headers:H()});return {ok:r.ok,status:r.status,j:await r.json().catch(()=>({}))};}
-async function jpost(p,b){const r=await fetch(api()+p,{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify(b||{})});return {ok:r.ok,status:r.status,j:await r.json().catch(()=>({}))};}
-
-function setLed(id,on,amber){const el=$(id);el.className='led '+(on?'g':(amber?'a':'r'));}
+function log(m,c){const d=$('#log');const t=new Date().toISOString().slice(11,19);
+  const e=document.createElement('div');e.className='ln';e.innerHTML=`<span class="t">[${t}]</span> <span class="${c||''}">${m}</span>`;
+  d.appendChild(e);d.scrollTop=d.scrollHeight}
+async function jget(p){const r=await fetch(api()+p,{headers:H()});return{ok:r.ok,status:r.status,j:await r.json().catch(()=>({}))}}
+async function jpost(p,b){const r=await fetch(api()+p,{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify(b||{})});return{ok:r.ok,status:r.status,j:await r.json().catch(()=>({}))}}
+function led(id,on,amb){$(id).className='led '+(on?'g':(amb?'a':'r'))}
+function magi(id,ok,txt){const u=$(id);u.classList.toggle('ok',ok);u.classList.toggle('no',!ok);u.querySelector('.st').textContent=txt}
 
 async function connect(){
-  log('handshake → '+api(),'dim');
+  log('MAGI handshake → '+api(),'dm');
   const {ok,j,status}=await jget('/v1/healthz');
-  if(!ok){log('healthz FAILED ('+status+')','err');setLed('#ops-led',false);return;}
-  $('#o-ep').textContent=j.brain?.endpoint||'—';
-  $('#o-model').textContent=j.brain?.model||'—';
-  $('#o-brain').innerHTML=j.brain?.up?'<span class="ok">● online</span>':'<span class="err">● offline</span>';
-  $('#o-gh').innerHTML=j.github?'<span class="ok">authenticated</span>':'<span class="warn">no token</span>';
-  $('#o-cat').textContent=j.catalog??'—';
-  $('#o-up').textContent=(j.uptime_s??0)+'s';
-  setLed('#ops-led',true);
-  log('link established · brain '+(j.brain?.up?'ONLINE':'offline')+' · catalog '+j.catalog+' patterns','ok');
+  if(!ok){log('SYNC FAILED ('+status+') — check API/key','err');led('#ops-led',false);return}
+  $('#o-ep').textContent=j.brain?.endpoint||'—';$('#o-model').textContent=j.brain?.model||'—';
+  $('#o-brain').innerHTML=j.brain?.up?'<span class=ok>● SYNCHRONIZED</span>':'<span class=err>● OFFLINE</span>';
+  $('#o-gh').innerHTML=j.github?'<span class=ok>AUTHENTICATED</span>':'<span class=warn>NO TOKEN</span>';
+  $('#o-cat').textContent=j.catalog??'—';$('#o-up').textContent=(j.uptime_s??0)+'s';
+  led('#ops-led',true,!j.brain?.up);
+  magi('#m-mel',true,'ACTIVE');                 // scope engine present
+  magi('#m-bal',true,'ARMED');                  // ownership engine present
+  magi('#m-cas',j.brain?.up,j.brain?.up?'READY':'OFFLINE'); // verify/brain
+  log('LINK ESTABLISHED · catalog '+j.catalog+' patterns · brain '+(j.brain?.up?'SYNCHRONIZED':'offline'),'ok');
   if(key())loadFindings();
 }
 async function hunt(){
-  const c=$('#class').value;log('INTEL hunt → class='+c,'warn');
+  const c=$('#class').value;log('偵察 INTEL hunt → class='+c,'warn');
   const {ok,j,status}=await jget('/v1/intel/hunt?class='+encodeURIComponent(c));
   const tb=$('#leads');
-  if(!ok){tb.innerHTML=`<tr><td colspan=4 class=err>hunt failed (${status}) ${j.error||''}</td></tr>`;log('hunt error '+status,'err');return;}
-  const leads=j.leads||[];
-  $('#hunt-meta').textContent=j.pattern+' · '+leads.length+' leads';
-  tb.innerHTML=leads.map(l=>`<tr>
-     <td><span class="badge b-${l.confidence}">${l.confidence}</span></td>
-     <td class="mono-amb">${l.class}</td>
-     <td>${esc(l.location)}</td>
-     <td class="dim">${esc((l.proof?.describe)||l.proof?.expect_signal||'')}</td></tr>`).join('')
-     || '<tr><td colspan=4 class=dim>no hits</td></tr>';
-  log('surfaced '+leads.length+' UNPROVEN leads ('+j.pattern+')','ok');
+  if(!ok){tb.innerHTML=`<tr><td colspan=4 class=err>hunt failed (${status}) ${j.error||''}</td></tr>`;log('hunt error '+status,'err');return}
+  const L=j.leads||[];$('#hunt-meta').textContent=j.pattern+' · '+L.length+' leads';
+  tb.innerHTML=L.map(l=>`<tr><td><span class="badge b-${l.confidence}">${l.confidence}</span></td>
+    <td class="mono-a">${esc(l.class)}</td><td class="mono-c">${esc(l.location)}</td>
+    <td class="dm">${esc((l.proof?.describe)||l.proof?.expect_signal||'')}</td></tr>`).join('')||'<tr><td colspan=4 class=dm>no hits</td></tr>';
+  if(L.length){$('#alarm').style.display='block'}
+  log('標的 surfaced '+L.length+' UNPROVEN leads — PROOF REQUIRED ('+j.pattern+')','ok');
 }
-async function loadFindings(){
-  const {ok,j}=await jget('/v1/findings');if(!ok)return;
-  const f=j.findings||[];const tb=$('#finds');
-  tb.innerHTML=f.length?f.map(x=>`<tr><td><span class="badge b-verified">${esc(x.severity||'—')}</span></td>
-     <td>${esc(x.class)}</td><td>${esc(x.target)}</td><td class="ok">${esc(x.evidence?.signal||'')}</td></tr>`).join('')
-     :'<tr><td colspan=4 class=dim>— none verified —</td></tr>';
-}
-async function challenge(){
-  const a=$('#asset').value.trim();if(!a)return;
+async function loadFindings(){const {ok,j}=await jget('/v1/findings');if(!ok)return;
+  const f=j.findings||[];$('#find-count').textContent=f.length;
+  $('#finds').innerHTML=f.length?f.map(x=>`<tr><td><span class="badge b-verified">${esc(x.severity||'—')}</span></td><td>${esc(x.class)}</td><td class=mono-c>${esc(x.target)}</td></tr>`).join('')
+    :'<tr><td colspan=3 class=dm>— none verified —</td></tr>'}
+async function challenge(){const a=$('#asset').value.trim();if(!a)return;
   const {ok,j,status}=await jpost('/v1/ownership/challenge',{asset:a});
-  if(!ok){$('#own-out').innerHTML='<span class=err>'+(j.error||status)+'</span>';return;}
-  $('#own-out').innerHTML=`publish to prove ownership:<br><span class="mono-amb">TXT ${esc(j.dns_record)}</span><br><span class="ok">${esc(j.dns_value)}</span><br>or GET <span class="dim">${esc(j.http_url)}</span>`;
-  log('ownership challenge issued for '+a,'warn');
-}
-async function verifyOwn(){
-  const a=$('#asset').value.trim();if(!a)return;log('verifying ownership of '+a+'…','warn');
+  if(!ok){$('#own-out').innerHTML='<span class=err>'+(j.error||status)+'</span>';return}
+  $('#own-out').innerHTML=`prove control — publish:<br><span class=mono-a>TXT ${esc(j.dns_record)}</span><br><span class=ok>${esc(j.dns_value)}</span>`;
+  log('承認 challenge issued for '+a,'warn')}
+async function verifyOwn(){const a=$('#asset').value.trim();if(!a)return;log('BALTHASAR verifying '+a+'…','warn');
   const {ok,j,status}=await jpost('/v1/ownership/verify',{asset:a});
-  if(!ok){$('#own-out').innerHTML='<span class=err>'+(j.error||status)+'</span>';log('ownership NOT verified','err');return;}
-  $('#own-out').innerHTML='<span class=ok>✓ verified via '+esc(j.method)+'</span>';
-  log('asset '+a+' OWNERSHIP VERIFIED ('+j.method+') — active proofs now permitted','ok');
-}
-function esc(s){return String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+  if(!ok){$('#own-out').innerHTML='<span class=err>'+(j.error||status)+'</span>';log('ownership NOT verified','err');magi('#m-bal',false,'DENIED');return}
+  $('#own-out').innerHTML='<span class=ok>✓ CONFIRMED via '+esc(j.method)+'</span>';magi('#m-bal',true,'CONFIRMED');
+  log('標的 '+a+' OWNERSHIP CONFIRMED ('+j.method+') — active proofs permitted','ok')}
+function esc(s){return String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 
-// boot
+/* code-rain (Lain/Matsu) */
+(function(){const cv=$('#rain'),x=cv.getContext('2d');let W,Hh,cols,drops;
+ const G="0123456789ABCDEFｱｲｳｴｵｶｷｸｹｺｻｼｽ検証標的侵入極秘警告MAGI";
+ function rs(){W=cv.width=innerWidth;Hh=cv.height=innerHeight;cols=Math.floor(W/14);drops=Array(cols).fill(1)}
+ rs();addEventListener('resize',rs);
+ setInterval(()=>{x.fillStyle='rgba(7,4,10,.09)';x.fillRect(0,0,W,Hh);x.font='13px monospace';
+   for(let i=0;i<cols;i++){const c=G[Math.floor(Math.random()*G.length)];
+     x.fillStyle=Math.random()>.97?'#ffae00':'#ff6a00';x.fillText(c,i*14,drops[i]*14);
+     if(drops[i]*14>Hh&&Math.random()>.975)drops[i]=0;drops[i]++}},55)})();
+
+/* boot sequence */
 $('#api').value=location.origin.includes('file')?'http://127.0.0.1:8088':location.origin;
-['DOOMDSAY-RED VR CONSOLE v0.1','verified-finding engine · mythologia brain','enter API key, press CONNECT →'].forEach((m,i)=>setTimeout(()=>log(m,i<2?'dim':'warn'),120*i));
+const boot=['MAGI SYSTEM INITIALIZING……','MELCHIOR·1 … ONLINE','BALTHASAR·2 … ONLINE','CASPER·3 … ONLINE',
+ 'ドゥームズデイ VR ENGINE v0.1','verified-finding core · mythologia brain','>> enter 鍵 (key) and press 同期 CONNECT'];
+boot.forEach((m,i)=>setTimeout(()=>log(m, i===0?'cy':(i<4?'ok':(i>=5?'warn':'dm'))),180*i));
 </script>
 </body>
 </html>
