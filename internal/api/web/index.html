@@ -111,6 +111,7 @@ select{font-family:var(--sans);font-size:13px;background:var(--glass);border:1px
 .flow .s{background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:6px 11px;color:var(--ink);font-weight:600}
 .flow .s b{color:var(--teal)} .flow .ar{color:var(--teal)}
 footer{margin-top:30px;color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+.guide{margin:-6px 2px 18px;color:var(--ink);font-size:13px;background:var(--glass);border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:10px;padding:11px 15px;backdrop-filter:blur(8px)}
 .drop{display:flex;align-items:center;justify-content:center;min-height:92px;border:1.5px dashed var(--line);border-radius:16px;cursor:pointer;text-align:center;background:var(--glass)}
 .drop:hover{border-color:var(--teal)}
 .asum{margin:12px 2px;color:var(--muted)}
@@ -158,6 +159,7 @@ footer{margin-top:30px;color:var(--muted);font-size:12px;display:flex;gap:16px;f
     <button class="tp" data-t="iot" onclick="setType(this)">📡 IoT / firmware</button>
     <button class="tp" data-t="hardware" onclick="setType(this)">🔌 Hardware</button>
   </div>
+  <div id="typeGuide" class="guide">Scan your web app or API for weaknesses below, or analyze a file.</div>
 
   <div class="grid">
     <!-- LEFT -->
@@ -242,7 +244,7 @@ footer{margin-top:30px;color:var(--muted);font-size:12px;display:flex;gap:16px;f
 
   <!-- SCAN -->
   <div class="sectionhead" id="scanSec"><h2>Find weaknesses</h2><span class="hint">Pick what to look for, then scan.</span></div>
-  <div class="card">
+  <div class="card" id="webScanCard">
     <div class="input-row" style="align-items:center">
       <span style="color:var(--muted)">Look for</span>
       <select id="class">
@@ -259,7 +261,7 @@ footer{margin-top:30px;color:var(--muted);font-size:12px;display:flex;gap:16px;f
       <span class="hint" id="hunt-meta" style="margin-left:4px"></span>
     </div>
   </div>
-  <div class="sectionhead"><h2>Potential issues</h2><span class="hint">Found by scanning — <b>not yet proven</b>. Each needs a real test to become a finding.</span></div>
+  <div class="sectionhead" id="potHead"><h2>Potential issues</h2><span class="hint">Found by scanning — <b>not yet proven</b>. Each needs a real test to become a finding.</span></div>
   <div id="leads"><div class="empty">Connect and run a scan to see potential issues here.</div></div>
 
   <!-- CONFIRMED -->
@@ -342,7 +344,18 @@ async function upload(){const f=$('#afile').files[0];if(!f)return;
   $('#afout').innerHTML='<div class="asum"><b>'+esc(j.filename)+'</b> · '+fmtB(j.size)+' · <b style="color:var(--rose)">'+(s.high||0)+' high</b> · '+(s.medium||0)+' medium · '+(s.info||0)+' info</div>'+
    (hits.length?hits.map(h=>`<div class="issue"><span class="chip ${sevc(h.severity)}">${esc(h.severity)}</span><div><div class="loc">${esc(h.kind)}</div><div class="why">${esc(h.match)}</div></div></div>`).join(''):'<div class="empty">No secrets or endpoints found.</div>')}
 let targetType='web';
-function setType(el){targetType=el.dataset.t;document.querySelectorAll('.tp').forEach(b=>b.classList.toggle('on',b===el))}
+const GUIDE={
+ web:'Scan your web app or API for weaknesses below, or analyze a file.',
+ mobile:'📱 Mobile — upload your APK or IPA in “Analyze a file” to scan for hardcoded secrets & keys, then ask the analyst for a decompile plan.',
+ iot:'📡 IoT / firmware — upload a firmware image (.bin) in “Analyze a file”, then ask the analyst about exposed services & default creds.',
+ hardware:'🔌 Hardware — no automated scan. Use “Ask the analyst” for a test plan: debug interfaces (UART/JTAG/SWD), firmware extraction, secure-boot gaps.'};
+function setType(el){targetType=el.dataset.t;
+ document.querySelectorAll('.tp').forEach(b=>b.classList.toggle('on',b===el));
+ const web=targetType==='web';
+ ['scanSec','webScanCard','potHead','leads'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=web?'':'none'});
+ const g=$('#typeGuide');g.textContent=GUIDE[targetType];
+ g.style.borderLeftColor=web?'var(--teal)':'var(--warm)';
+ if(!web){document.getElementById('drop').scrollIntoView({behavior:'smooth',block:'center'})}}
 function addMsg(who,text,cls){const l=$('#chatlog');const d=document.createElement('div');d.className='msg '+(cls||(who==='You'?'u':'a'));d.innerHTML='<b>'+who+'</b>'+esc(text);l.appendChild(d);l.scrollTop=l.scrollHeight}
 async function ask(){const i=$('#chatin'),m=i.value.trim();if(!m)return;i.value='';addMsg('You',m,'u');
   const th=document.createElement('div');th.className='msg a';th.innerHTML='<b>Analyst</b>…';$('#chatlog').appendChild(th);$('#chatlog').scrollTop=9e9;
