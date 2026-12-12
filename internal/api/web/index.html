@@ -111,6 +111,12 @@ select{font-family:var(--sans);font-size:13px;background:var(--glass);border:1px
 .flow .s{background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:6px 11px;color:var(--ink);font-weight:600}
 .flow .s b{color:var(--teal)} .flow .ar{color:var(--teal)}
 footer{margin-top:30px;color:var(--muted);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+.drop{display:flex;align-items:center;justify-content:center;min-height:92px;border:1.5px dashed var(--line);border-radius:16px;cursor:pointer;text-align:center;background:var(--glass)}
+.drop:hover{border-color:var(--teal)}
+.asum{margin:12px 2px;color:var(--muted)}
+.c-high{background:rgba(251,113,133,.16);color:var(--rose)}
+.c-med{background:rgba(251,191,36,.16);color:var(--amber)}
+.c-info{background:rgba(147,160,194,.14);color:var(--muted)}
 .typebar{display:flex;align-items:center;gap:8px;margin:0 0 16px;flex-wrap:wrap}
 .typebar .tl{color:var(--muted);font-size:13px;margin-right:4px}
 .tp{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:13px}
@@ -216,6 +222,14 @@ footer{margin-top:30px;color:var(--muted);font-size:12px;display:flex;gap:16px;f
     </div>
   </div>
 
+  <!-- ARTIFACT UPLOAD -->
+  <div class="sectionhead"><h2>Analyze a file</h2><span class="hint">Upload an APK, IPA, firmware image, or binary — scanned for secrets, keys &amp; exposed endpoints.</span></div>
+  <div class="card">
+    <label class="drop" id="drop"><input type="file" id="afile" onchange="upload()" hidden/>
+      <div><b>Drop a file or click to choose</b><div class="hint">APK · IPA · .bin firmware · binaries · archives — up to 256 MB</div></div></label>
+    <div id="afout"></div>
+  </div>
+
   <!-- ANALYST CHAT -->
   <div class="sectionhead"><h2>Ask the analyst</h2><span class="hint">Talk to Mythologia — it knows your current target type and the engine.</span></div>
   <div class="card chatcard">
@@ -316,6 +330,17 @@ async function verifyOwn(){const a=$('#asset').value.trim();if(!a)return;
  (function draw(){x.clearRect(0,0,W,Hh);for(const s of st){s.a+=s.s;const o=.3+Math.abs(Math.sin(s.a))*.6;
    x.fillStyle='rgba(180,210,255,'+o+')';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}requestAnimationFrame(draw)})()})();
 
+function sevc(s){return s==='high'?'c-high':(s==='medium'?'c-med':'c-info')}
+function fmtB(n){return n>1e6?(n/1e6).toFixed(1)+' MB':(n/1e3).toFixed(0)+' KB'}
+async function upload(){const f=$('#afile').files[0];if(!f)return;
+  $('#afout').innerHTML='<div class="empty">Analyzing '+esc(f.name)+'…</div>';
+  const fd=new FormData();fd.append('file',f);
+  const r=await fetch(api()+'/v1/artifacts',{method:'POST',headers:H(),body:fd});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){$('#afout').innerHTML='<div class="empty">'+esc(j.error||('error '+r.status))+'</div>';return}
+  const s=j.summary||{},hits=j.hits||[];
+  $('#afout').innerHTML='<div class="asum"><b>'+esc(j.filename)+'</b> · '+fmtB(j.size)+' · <b style="color:var(--rose)">'+(s.high||0)+' high</b> · '+(s.medium||0)+' medium · '+(s.info||0)+' info</div>'+
+   (hits.length?hits.map(h=>`<div class="issue"><span class="chip ${sevc(h.severity)}">${esc(h.severity)}</span><div><div class="loc">${esc(h.kind)}</div><div class="why">${esc(h.match)}</div></div></div>`).join(''):'<div class="empty">No secrets or endpoints found.</div>')}
 let targetType='web';
 function setType(el){targetType=el.dataset.t;document.querySelectorAll('.tp').forEach(b=>b.classList.toggle('on',b===el))}
 function addMsg(who,text,cls){const l=$('#chatlog');const d=document.createElement('div');d.className='msg '+(cls||(who==='You'?'u':'a'));d.innerHTML='<b>'+who+'</b>'+esc(text);l.appendChild(d);l.scrollTop=l.scrollHeight}

@@ -8,11 +8,13 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/H4D3ZS/doomdsay-red/internal/artifact"
 	"github.com/H4D3ZS/doomdsay-red/internal/brain"
 	"github.com/H4D3ZS/doomdsay-red/internal/finding"
 	"github.com/H4D3ZS/doomdsay-red/internal/intel"
@@ -50,6 +52,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("/v1/ownership/assets", s.auth(s.listAssets))
 	mux.HandleFunc("/v1/intel/hunt", s.auth(s.intelHunt))      // read-only research
 	mux.HandleFunc("/v1/chat", s.auth(s.chat))                 // talk to the analyst (Mythologia)
+	mux.HandleFunc("/v1/artifacts", s.auth(s.artifacts))       // upload+analyze APK/firmware/binary
 	mux.HandleFunc("/v1/findings", s.auth(s.listFindings))
 	return logging(mux)
 }
@@ -210,6 +213,29 @@ func domainContext(t string) string {
 		return "web apps & APIs — authz, injection, SSRF, deserialization, path traversal."
 	}
 	return ""
+}
+
+// artifacts analyzes an uploaded file (APK/IPA/firmware/binary) for hardcoded
+// secrets, keys, tokens, and exposed endpoints — the file-based INTEL stage.
+func (s *Server) artifacts(w http.ResponseWriter, r *http.Request, t *tenant.Tenant) {
+	r.Body = http.MaxBytesReader(w, r.Body, 256<<20) // 256MB cap
+	f, hdr, err := r.FormFile("file")
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "no file uploaded (field 'file')"})
+		return
+	}
+	defer f.Close()
+	data, err := io.ReadAll(f)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "read failed (too large?)"})
+		return
+	}
+	hits := artifact.Scan(data)
+	hi, me, inf := artifact.Summary(hits)
+	writeJSON(w, 200, map[string]any{
+		"filename": hdr.Filename, "size": len(data), "hits": hits,
+		"summary": map[string]int{"high": hi, "medium": me, "info": inf},
+	})
 }
 
 func (s *Server) listFindings(w http.ResponseWriter, r *http.Request, t *tenant.Tenant) {
