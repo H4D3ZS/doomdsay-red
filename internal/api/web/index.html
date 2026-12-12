@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DOOMDSAY-RED // VR CONSOLE</title>
+<style>
+:root{
+  --bg:#05070a; --panel:#0a0f14; --edge:#16304a;
+  --grn:#39ff14; --grn-dim:#1f8b3b; --amb:#ffb000; --red:#ff3131; --cyn:#28e0ff;
+  --ink:#bfe9c6; --muted:#5a7a68; --mono:ui-monospace,"JetBrains Mono","SFMono-Regular",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:
+    radial-gradient(1200px 600px at 50% -10%,#07140d 0%,var(--bg) 60%),
+    var(--bg);
+  color:var(--ink); font-family:var(--mono); font-size:13px; line-height:1.5;
+  letter-spacing:.3px; overflow-x:hidden;
+}
+/* CRT scanlines + flicker */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.18) 3px);
+  mix-blend-mode:multiply;}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:51;
+  background:radial-gradient(120% 120% at 50% 50%,transparent 60%,rgba(0,0,0,.55) 100%);}
+a{color:var(--cyn);text-decoration:none}
+.glow{text-shadow:0 0 6px currentColor}
+/* classification banner */
+.classif{position:sticky;top:0;z-index:40;background:var(--grn-dim);color:#021006;
+  text-align:center;font-weight:700;letter-spacing:3px;padding:3px;font-size:11px;
+  border-bottom:1px solid #000;text-transform:uppercase}
+.classif.auth{background:#0b3d1c;color:var(--grn)}
+header{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--edge)}
+.brand{font-size:22px;font-weight:800;color:var(--grn);letter-spacing:2px}
+.brand .r{color:var(--red)}
+.tag{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:2px}
+.sp{flex:1}
+.conn{display:flex;gap:8px;align-items:center}
+input,select,button{font-family:var(--mono);font-size:12px}
+input,select{background:#02130a;border:1px solid var(--edge);color:var(--ink);padding:6px 9px;outline:none}
+input:focus,select:focus{border-color:var(--grn);box-shadow:0 0 0 1px var(--grn-dim)}
+button{background:#04240f;border:1px solid var(--grn-dim);color:var(--grn);padding:6px 12px;cursor:pointer;
+  text-transform:uppercase;letter-spacing:1px}
+button:hover{background:#06371a;box-shadow:0 0 8px #0a4]}
+button:hover{background:#06371a}
+button.amb{border-color:#7a5200;color:var(--amb);background:#1a1200}
+button.amb:hover{background:#271b00}
+.led{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 6px currentColor;background:currentColor}
+.led.g{color:var(--grn)} .led.r{color:var(--red)} .led.a{color:var(--amb)} .led.off{color:#223}
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;padding:16px 18px}
+.card{grid-column:span 4;background:linear-gradient(180deg,#0a0f14,#070b0f);border:1px solid var(--edge);
+  position:relative;padding:12px 14px;min-height:120px}
+.card.wide{grid-column:span 6}.card.full{grid-column:span 12}
+.card h2{margin:0 0 10px;font-size:12px;color:var(--amb);text-transform:uppercase;letter-spacing:2px;
+  display:flex;align-items:center;gap:8px}
+.card h2 .dash{flex:1;height:1px;background:linear-gradient(90deg,var(--edge),transparent)}
+/* corner ticks */
+.card::before,.card::after{content:"";position:absolute;width:8px;height:8px;border:1px solid var(--grn-dim)}
+.card::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.card::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.kv{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #12251a}
+.kv .k{color:var(--muted)} .kv .v{color:var(--ink)}
+.big{font-size:28px;color:var(--grn);font-weight:800}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{color:var(--muted);text-align:left;font-weight:600;border-bottom:1px solid var(--edge);padding:5px 6px;text-transform:uppercase;font-size:10px;letter-spacing:1px}
+td{padding:5px 6px;border-bottom:1px solid #0e1b13;vertical-align:top}
+tr:hover td{background:#08130c}
+.badge{font-size:10px;padding:1px 6px;border:1px solid;text-transform:uppercase;letter-spacing:1px}
+.b-unproven{color:var(--muted);border-color:#2a3a30}
+.b-candidate{color:var(--amb);border-color:#6a4a00}
+.b-verified{color:var(--grn);border-color:var(--grn-dim);background:#04240f}
+.b-refuted{color:var(--red);border-color:#5a1414}
+/* pipeline */
+.pipe{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.stage{border:1px solid var(--edge);padding:6px 10px;color:var(--ink);font-size:11px;background:#06100a}
+.stage b{color:var(--cyn)}
+.arrow{color:var(--grn);font-weight:800}
+.gate{color:var(--amb);border-color:#6a4a00}
+#log{height:180px;overflow:auto;background:#02080400;font-size:11px}
+#log .ln{white-space:pre-wrap;border-bottom:1px solid #0a160e;padding:2px 0}
+#log .t{color:var(--muted)} .ok{color:var(--grn)} .warn{color:var(--amb)} .err{color:var(--red)} .dim{color:var(--muted)}
+.cursor{display:inline-block;width:8px;height:14px;background:var(--grn);animation:blink 1s steps(1) infinite;vertical-align:-2px}
+@keyframes blink{50%{opacity:0}}
+.hint{color:var(--muted);font-size:11px}
+footer{padding:10px 18px;border-top:1px solid var(--edge);color:var(--muted);font-size:11px;display:flex;gap:16px}
+.mono-amb{color:var(--amb)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#153; }::-webkit-scrollbar-track{background:#030}
+</style>
+</head>
+<body>
+<div class="classif auth" id="classif">// AUTHORIZED &nbsp;•&nbsp; SCOPE-GATED &nbsp;•&nbsp; VERIFIED-ONLY //</div>
+
+<header>
+  <div class="brand glow">DOOMDSAY<span class="r">-RED</span></div>
+  <div class="tag">vulnerability-research console · mythologia brain</div>
+  <div class="sp"></div>
+  <div class="conn">
+    <span class="hint">API</span>
+    <input id="api" size="22" value="" placeholder="http://127.0.0.1:8088"/>
+    <span class="hint">KEY</span>
+    <input id="key" size="20" type="password" placeholder="aegis_…"/>
+    <button onclick="connect()">Connect</button>
+  </div>
+</header>
+
+<main>
+  <!-- OPS -->
+  <section class="card">
+    <h2>▌OPS <span class="dash"></span><span id="ops-led" class="led off"></span></h2>
+    <div class="kv"><span class="k">brain.endpoint</span><span class="v" id="o-ep">—</span></div>
+    <div class="kv"><span class="k">brain.model</span><span class="v mono-amb" id="o-model">—</span></div>
+    <div class="kv"><span class="k">brain.up</span><span class="v" id="o-brain">—</span></div>
+    <div class="kv"><span class="k">intel.github</span><span class="v" id="o-gh">—</span></div>
+    <div class="kv"><span class="k">catalog.patterns</span><span class="v" id="o-cat">—</span></div>
+    <div class="kv"><span class="k">uptime</span><span class="v" id="o-up">—</span></div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section class="card wide">
+    <h2>▌KILL-CHAIN <span class="dash"></span></h2>
+    <div class="pipe">
+      <div class="stage"><b>INTEL</b><br>GitHub+OSV</div><span class="arrow">▶</span>
+      <div class="stage"><b>AUDIT</b><br>Mythologia</div><span class="arrow">▶</span>
+      <div class="stage gate"><b>VERIFY</b><br>prove / PoC</div><span class="arrow">▶</span>
+      <div class="stage"><b>REPORT</b><br>evidence</div>
+    </div>
+    <div class="hint" style="margin-top:8px">LEAD → CANDIDATE → <span class="ok">VERIFIED</span>. The brain proposes; it never certifies. Nothing is a finding until a PoC fires the expected signal against an owned, in-scope target. <b class="mono-amb">No proof → no finding.</b></div>
+  </section>
+
+  <!-- OWNERSHIP -->
+  <section class="card">
+    <h2>▌AUTHORIZATION <span class="dash"></span></h2>
+    <div class="hint">Active testing requires proven asset ownership.</div>
+    <div class="row">
+      <input id="asset" size="18" placeholder="target.com"/>
+      <button onclick="challenge()">Issue</button>
+      <button class="amb" onclick="verifyOwn()">Verify</button>
+    </div>
+    <div id="own-out" class="hint">—</div>
+  </section>
+
+  <!-- INTEL -->
+  <section class="card full">
+    <h2>▌INTEL · LEAD DISCOVERY <span class="dash"></span></h2>
+    <div class="row">
+      <span class="hint">class</span>
+      <select id="class">
+        <option value="reflective-rce">reflective-rce</option>
+        <option value="deserialization">deserialization</option>
+        <option value="ssrf">ssrf</option>
+        <option value="path-traversal">path-traversal</option>
+        <option value="command-injection">command-injection</option>
+        <option value="code-injection">code-injection</option>
+        <option value="broken-authz">broken-authz</option>
+        <option value="prompt-injection">prompt-injection</option>
+      </select>
+      <button onclick="hunt()">Run Hunt</button>
+      <span class="hint" id="hunt-meta"></span>
+    </div>
+    <table>
+      <thead><tr><th>conf</th><th>class</th><th>location</th><th>proof obligation</th></tr></thead>
+      <tbody id="leads"><tr><td colspan="4" class="dim">— run a hunt to surface leads —</td></tr></tbody>
+    </table>
+  </section>
+
+  <!-- FINDINGS -->
+  <section class="card wide">
+    <h2>▌VERIFIED FINDINGS <span class="dash"></span></h2>
+    <table>
+      <thead><tr><th>sev</th><th>class</th><th>target</th><th>signal</th></tr></thead>
+      <tbody id="finds"><tr><td colspan="4" class="dim">— none verified —</td></tr></tbody>
+    </table>
+  </section>
+
+  <!-- LOG -->
+  <section class="card wide">
+    <h2>▌EVENT LOG <span class="dash"></span></h2>
+    <div id="log"></div>
+    <div><span class="dim">root@doomdsay</span>:<span class="ok">~</span># <span class="cursor"></span></div>
+  </section>
+</main>
+
+<footer>
+  <span>DOOMDSAY-RED</span><span class="dim">verified-finding VR engine</span>
+  <span class="sp" style="flex:1"></span>
+  <span class="dim">authorized use only · scope-gated · coordinated disclosure</span>
+</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const api=()=>$('#api').value.replace(/\/$/,'')||location.origin;
+const key=()=>$('#key').value.trim();
+const H=()=>key()?{'Authorization':'Bearer '+key()}:{};
+function log(msg,cls){const d=$('#log');const t=new Date().toISOString().slice(11,19);
+  const e=document.createElement('div');e.className='ln';e.innerHTML=`<span class="t">[${t}]</span> <span class="${cls||''}">${msg}</span>`;
+  d.appendChild(e);d.scrollTop=d.scrollHeight;}
+async function jget(p){const r=await fetch(api()+p,{headers:H()});return {ok:r.ok,status:r.status,j:await r.json().catch(()=>({}))};}
+async function jpost(p,b){const r=await fetch(api()+p,{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify(b||{})});return {ok:r.ok,status:r.status,j:await r.json().catch(()=>({}))};}
+
+function setLed(id,on,amber){const el=$(id);el.className='led '+(on?'g':(amber?'a':'r'));}
+
+async function connect(){
+  log('handshake → '+api(),'dim');
+  const {ok,j,status}=await jget('/v1/healthz');
+  if(!ok){log('healthz FAILED ('+status+')','err');setLed('#ops-led',false);return;}
+  $('#o-ep').textContent=j.brain?.endpoint||'—';
+  $('#o-model').textContent=j.brain?.model||'—';
+  $('#o-brain').innerHTML=j.brain?.up?'<span class="ok">● online</span>':'<span class="err">● offline</span>';
+  $('#o-gh').innerHTML=j.github?'<span class="ok">authenticated</span>':'<span class="warn">no token</span>';
+  $('#o-cat').textContent=j.catalog??'—';
+  $('#o-up').textContent=(j.uptime_s??0)+'s';
+  setLed('#ops-led',true);
+  log('link established · brain '+(j.brain?.up?'ONLINE':'offline')+' · catalog '+j.catalog+' patterns','ok');
+  if(key())loadFindings();
+}
+async function hunt(){
+  const c=$('#class').value;log('INTEL hunt → class='+c,'warn');
+  const {ok,j,status}=await jget('/v1/intel/hunt?class='+encodeURIComponent(c));
+  const tb=$('#leads');
+  if(!ok){tb.innerHTML=`<tr><td colspan=4 class=err>hunt failed (${status}) ${j.error||''}</td></tr>`;log('hunt error '+status,'err');return;}
+  const leads=j.leads||[];
+  $('#hunt-meta').textContent=j.pattern+' · '+leads.length+' leads';
+  tb.innerHTML=leads.map(l=>`<tr>
+     <td><span class="badge b-${l.confidence}">${l.confidence}</span></td>
+     <td class="mono-amb">${l.class}</td>
+     <td>${esc(l.location)}</td>
+     <td class="dim">${esc((l.proof?.describe)||l.proof?.expect_signal||'')}</td></tr>`).join('')
+     || '<tr><td colspan=4 class=dim>no hits</td></tr>';
+  log('surfaced '+leads.length+' UNPROVEN leads ('+j.pattern+')','ok');
+}
+async function loadFindings(){
+  const {ok,j}=await jget('/v1/findings');if(!ok)return;
+  const f=j.findings||[];const tb=$('#finds');
+  tb.innerHTML=f.length?f.map(x=>`<tr><td><span class="badge b-verified">${esc(x.severity||'—')}</span></td>
+     <td>${esc(x.class)}</td><td>${esc(x.target)}</td><td class="ok">${esc(x.evidence?.signal||'')}</td></tr>`).join('')
+     :'<tr><td colspan=4 class=dim>— none verified —</td></tr>';
+}
+async function challenge(){
+  const a=$('#asset').value.trim();if(!a)return;
+  const {ok,j,status}=await jpost('/v1/ownership/challenge',{asset:a});
+  if(!ok){$('#own-out').innerHTML='<span class=err>'+(j.error||status)+'</span>';return;}
+  $('#own-out').innerHTML=`publish to prove ownership:<br><span class="mono-amb">TXT ${esc(j.dns_record)}</span><br><span class="ok">${esc(j.dns_value)}</span><br>or GET <span class="dim">${esc(j.http_url)}</span>`;
+  log('ownership challenge issued for '+a,'warn');
+}
+async function verifyOwn(){
+  const a=$('#asset').value.trim();if(!a)return;log('verifying ownership of '+a+'…','warn');
+  const {ok,j,status}=await jpost('/v1/ownership/verify',{asset:a});
+  if(!ok){$('#own-out').innerHTML='<span class=err>'+(j.error||status)+'</span>';log('ownership NOT verified','err');return;}
+  $('#own-out').innerHTML='<span class=ok>✓ verified via '+esc(j.method)+'</span>';
+  log('asset '+a+' OWNERSHIP VERIFIED ('+j.method+') — active proofs now permitted','ok');
+}
+function esc(s){return String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+// boot
+$('#api').value=location.origin.includes('file')?'http://127.0.0.1:8088':location.origin;
+['DOOMDSAY-RED VR CONSOLE v0.1','verified-finding engine · mythologia brain','enter API key, press CONNECT →'].forEach((m,i)=>setTimeout(()=>log(m,i<2?'dim':'warn'),120*i));
+</script>
+</body>
+</html>

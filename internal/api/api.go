@@ -42,6 +42,7 @@ func NewServer(t *tenant.Store, o *ownership.Registry, in *intel.Client, b *brai
 // Routes returns the HTTP handler.
 func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("/", s.dashboard)
 	mux.HandleFunc("/v1/healthz", s.health)
 	mux.HandleFunc("/v1/tenants", s.createTenant)              // admin
 	mux.HandleFunc("/v1/ownership/challenge", s.auth(s.challenge))
