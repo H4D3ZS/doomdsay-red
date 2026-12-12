@@ -7,6 +7,9 @@
 package artifact
 
 import (
+	"archive/zip"
+	"bytes"
+	"io"
 	"regexp"
 	"strings"
 )
@@ -37,11 +40,43 @@ var rules = []rule{
 	{"internal-ip", "info", regexp.MustCompile(`\b(?:10|192\.168|172\.(?:1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}\b`), false},
 }
 
-// Scan extracts strings from data and returns de-duplicated hits (capped).
+// notable files worth flagging when found inside an archive.
+var notable = regexp.MustCompile(`(?i)(androidmanifest\.xml|info\.plist|\.mobileprovision|\.p12|\.pfx|\.pem|\.jks|\.keystore|\.env$|secret|credential|\.properties|google-services\.json|GoogleService-Info|firebase)`)
+
+// Scan analyzes data. APK/IPA/JAR/ZIP are unpacked (stdlib archive/zip) and each
+// entry is scanned, attributing hits to the file inside the archive; notable
+// files are flagged. Anything else is scanned as a flat blob of strings.
 func Scan(data []byte) []Hit {
-	s := strs(data)
 	seen := map[string]bool{}
 	var out []Hit
+	if len(data) >= 4 && data[0] == 'P' && data[1] == 'K' && data[2] == 3 && data[3] == 4 {
+		if zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data))); err == nil {
+			for _, f := range zr.File {
+				if notable.MatchString(f.Name) {
+					add(&out, seen, Hit{Kind: "notable-file", Severity: "medium", Match: f.Name, Context: "archive entry"})
+				}
+				if f.UncompressedSize64 == 0 || f.UncompressedSize64 > 25<<20 {
+					continue
+				}
+				rc, err := f.Open()
+				if err != nil {
+					continue
+				}
+				b, _ := io.ReadAll(io.LimitReader(rc, 25<<20))
+				rc.Close()
+				scanText(strs(b), "in "+f.Name, seen, &out)
+				if len(out) >= 400 {
+					break
+				}
+			}
+			return out
+		}
+	}
+	scanText(strs(data), "", seen, &out)
+	return out
+}
+
+func scanText(s, where string, seen map[string]bool, out *[]Hit) {
 	for _, r := range rules {
 		for _, m := range r.re.FindAllString(s, -1) {
 			m = strings.TrimSpace(m)
@@ -52,18 +87,24 @@ func Scan(data []byte) []Hit {
 			if r.secret {
 				disp = mask(m)
 			}
-			key := r.kind + "|" + disp
-			if seen[key] {
+			if !add(out, seen, Hit{Kind: r.kind, Severity: r.sev, Match: disp, Context: where}) {
 				continue
 			}
-			seen[key] = true
-			out = append(out, Hit{Kind: r.kind, Severity: r.sev, Match: disp})
-			if len(out) >= 300 {
-				return out
+			if len(*out) >= 400 {
+				return
 			}
 		}
 	}
-	return out
+}
+
+func add(out *[]Hit, seen map[string]bool, h Hit) bool {
+	k := h.Kind + "|" + h.Match + "|" + h.Context
+	if seen[k] {
+		return false
+	}
+	seen[k] = true
+	*out = append(*out, h)
+	return true
 }
 
 // strs returns printable runs (>=4 chars), like `strings(1)`.

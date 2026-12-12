@@ -342,7 +342,7 @@ async function upload(){const f=$('#afile').files[0];if(!f)return;
   if(!r.ok){$('#afout').innerHTML='<div class="empty">'+esc(j.error||('error '+r.status))+'</div>';return}
   const s=j.summary||{},hits=j.hits||[];
   $('#afout').innerHTML='<div class="asum"><b>'+esc(j.filename)+'</b> · '+fmtB(j.size)+' · <b style="color:var(--rose)">'+(s.high||0)+' high</b> · '+(s.medium||0)+' medium · '+(s.info||0)+' info</div>'+
-   (hits.length?hits.map(h=>`<div class="issue"><span class="chip ${sevc(h.severity)}">${esc(h.severity)}</span><div><div class="loc">${esc(h.kind)}</div><div class="why">${esc(h.match)}</div></div></div>`).join(''):'<div class="empty">No secrets or endpoints found.</div>')}
+   (hits.length?hits.map(h=>`<div class="issue"><span class="chip ${sevc(h.severity)}">${esc(h.severity)}</span><div><div class="loc">${esc(h.kind)}</div><div class="why">${esc(h.match)}${h.context?' · <span style="color:var(--teal)">'+esc(h.context)+'</span>':''}</div></div></div>`).join(''):'<div class="empty">No secrets or endpoints found.</div>')}
 let targetType='web';
 const GUIDE={
  web:'Scan your web app or API for weaknesses below, or analyze a file.',
